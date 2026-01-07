@@ -26,20 +26,21 @@ function Mines() {
     }
   }, [])
 
-  // Save high score when game is won
+  // Save high score when game ends (win or lose)
   useEffect(() => {
-    if (won) {
+    if (won || gameOver) {
       const key = `${gridSize}x${gridSize}-${mineCount}`
-      const currentScore = revealed.size
+      // Count only safe squares revealed (exclude mines)
+      const safeRevealed = [...revealed].filter(idx => !mines.has(idx)).length
       const existingScore = highScores[key] || 0
 
-      if (currentScore > existingScore) {
-        const newHighScores = { ...highScores, [key]: currentScore }
+      if (safeRevealed > existingScore) {
+        const newHighScores = { ...highScores, [key]: safeRevealed }
         setHighScores(newHighScores)
         localStorage.setItem('minesHighScores', JSON.stringify(newHighScores))
       }
     }
-  }, [won, gridSize, mineCount, revealed.size, highScores])
+  }, [won, gameOver, gridSize, mineCount, revealed, mines, highScores])
 
   const getCurrentHighScore = () => {
     const key = `${gridSize}x${gridSize}-${mineCount}`
